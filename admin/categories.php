@@ -44,58 +44,42 @@ $admin_title = 'Categories';
 require_once __DIR__ . '/includes/admin_header.php';
 ?>
 
-<h4 class="fw-bold mb-4">Categories</h4>
+<div class="page-head"><h1>Categories</h1></div>
 
-<?php if ($msg): ?>
-    <div class="alert alert-success alert-dismissible fade show"><?= htmlspecialchars($msg) ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
-<?php endif; ?>
-<?php if (!empty($errors)): ?>
-    <div class="alert alert-danger"><?= htmlspecialchars($errors[0]) ?></div>
-<?php endif; ?>
+<?php if ($msg): ?><div class="alert alert-success" role="status"><?= htmlspecialchars($msg) ?></div><?php endif; ?>
+<?php if (!empty($errors)): ?><div class="alert alert-danger" role="alert"><?= htmlspecialchars($errors[0]) ?></div><?php endif; ?>
 
 <div class="row g-4">
-    <div class="col-md-5">
-        <div class="card border-0 shadow-sm">
-            <div class="card-body p-4">
-                <h6 class="fw-bold mb-3">Add New Category</h6>
-                <form method="POST">
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Category Name</label>
-                        <input type="text" name="cat_title" class="form-control" placeholder="e.g. Electronics" required>
-                    </div>
-                    <button type="submit" name="add_cat" class="btn btn-primary">
-                        <i class="bi bi-plus-circle me-2"></i>Add Category
-                    </button>
-                </form>
-            </div>
+    <div class="col-lg-7">
+        <div class="panel table-responsive">
+            <table class="table">
+                <thead><tr><th>Category</th><th class="text-end">Products</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+                <tbody>
+                <?php foreach ($cats as $c): ?>
+                <tr>
+                    <td class="fw-semibold"><?= htmlspecialchars($c['cat_title']) ?></td>
+                    <td class="num text-end"><?= $c['prod_count'] ?></td>
+                    <td class="text-end">
+                        <?php if ($c['prod_count'] == 0): ?>
+                            <a href="categories.php?delete=<?= $c['cat_id'] ?>" class="btn-remove" aria-label="Delete <?= htmlspecialchars($c['cat_title']) ?>"
+                               onclick="return confirm('Delete this category?')">Delete</a>
+                        <?php else: ?>
+                            <span class="text-muted">In use</span>
+                        <?php endif; ?>
+                    </td>
+                </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
         </div>
     </div>
-    <div class="col-md-7">
-        <div class="card border-0 shadow-sm">
-            <div class="table-responsive">
-                <table class="table align-middle mb-0">
-                    <thead class="table-light">
-                        <tr><th class="ps-3">#</th><th>Category</th><th>Products</th><th>Action</th></tr>
-                    </thead>
-                    <tbody>
-                    <?php foreach ($cats as $c): ?>
-                    <tr>
-                        <td class="ps-3 text-muted small"><?= $c['cat_id'] ?></td>
-                        <td class="fw-semibold"><?= htmlspecialchars($c['cat_title']) ?></td>
-                        <td><span class="badge bg-primary"><?= $c['prod_count'] ?></span></td>
-                        <td>
-                            <a href="categories.php?delete=<?= $c['cat_id'] ?>"
-                               class="btn btn-sm btn-outline-danger"
-                               onclick="return confirm('Delete this category?')">
-                                <i class="bi bi-trash"></i>
-                            </a>
-                        </td>
-                    </tr>
-                    <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
-        </div>
+    <div class="col-lg-5">
+        <form method="POST" class="panel panel-body">
+            <h2 class="mb-3">Add a category</h2>
+            <label class="form-label" for="cat_title">Name</label>
+            <input type="text" id="cat_title" name="cat_title" class="form-control mb-3" maxlength="100" required>
+            <button type="submit" name="add_cat" class="btn btn-primary">Add category</button>
+        </form>
     </div>
 </div>
 

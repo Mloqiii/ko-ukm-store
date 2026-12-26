@@ -1,0 +1,52 @@
+/* Admin area. Uses the colours and parts in assets/css/style.css */
+.admin-body { display: block; background: #f4f6f9; }
+.admin-sidebar { position: fixed; inset: 0 auto 0 0; width: 236px; background: var(--ink); padding: 1.25rem .9rem; overflow-y: auto; z-index: 1040; }
+.admin-sidebar .brand { color: #fff; padding: 0 .6rem; margin-bottom: 1.25rem; }
+.admin-sidebar ul { list-style: none; margin: 0; padding: 0; }
+.admin-sidebar li.group { margin-top: 1.1rem; padding: 0 .75rem .3rem; color: #a5b0ca; font-size: .87rem; }
+.admin-sidebar li a { display: flex; gap: .7rem; padding: .6rem .75rem; border-radius: 6px; color: #e4e9f5; text-decoration: none; }
+.admin-sidebar li a:hover { background: #28335a; }
+.admin-sidebar li a[aria-current] { background: var(--label); color: var(--ink); font-weight: 650; }
+.admin-sidebar :focus-visible { outline-color: #fff; }
+.admin-main { margin-left: 236px; }
+.admin-topbar { display: flex; align-items: center; justify-content: space-between; min-height: 60px; padding: 0 2rem; background: #fff; border-bottom: 1px solid var(--line); }
+.admin-content { padding: 2rem; max-width: 1320px; }
+.admin-content h1 { font-size: 1.75rem; margin: 0; }
+.page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+#sidebarToggle, .admin-scrim { display: none; }
+
+.figures { display: grid; grid-template-columns: repeat(4, 1fr); margin-bottom: 1.5rem; }
+.figures > div { padding: 1.25rem; border-left: 1px solid var(--line); min-width: 0; }
+.figures > div:first-child { border-left: 0; }
+.figures dt { font-weight: 500; color: var(--muted); }
+.figures dd { margin: .15rem 0 0; font-size: 1.75rem; font-weight: 750; letter-spacing: -.01em; line-height: 1.2; overflow-wrap: anywhere; }
+.figures dd.words { font-size: 1.15rem; }
+.figures small { display: block; margin-top: .3rem; color: var(--muted); font-size: .9rem; }
+
+.month-bars { display: grid; grid-template-columns: auto 1fr auto; gap: .7rem .9rem; align-items: center; margin: 0; }
+.month-bars dt { font-weight: 400; color: var(--muted); }
+.month-bars dd { margin: 0; }
+.month-bars .bar { height: 16px; background: var(--pen); border-radius: 0 4px 4px 0; min-width: 2px; }
+.stock-list { list-style: none; margin: 0; padding: 0; }
+.stock-list li { display: flex; justify-content: space-between; gap: 1rem; padding: .75rem 1.25rem; border-bottom: 1px solid var(--line); }
+.stock-list li:last-child { border: 0; }
+.low, .table td.low { color: var(--red); font-weight: 650; }
+.filters { display: flex; flex-wrap: wrap; gap: .4rem; }
+.filters a { padding: .4rem .8rem; border: 1px solid #97a4b8; border-radius: 6px; color: var(--ink); text-decoration: none; background: #fff; }
+.filters a[aria-current] { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+.admin-login-page { background: var(--ink); display: grid; place-items: center; padding: 1rem; }
+.admin-login-page .panel { width: min(26rem, 100%); }
+
+@media (max-width: 991.98px) {
+  .admin-sidebar { transform: translateX(-100%); visibility: hidden; }
+  .nav-open .admin-sidebar { transform: none; visibility: visible; }
+  .nav-open .admin-scrim { display: block; position: fixed; inset: 0; background: rgba(24, 33, 63, .5); z-index: 1030; }
+  #sidebarToggle { display: inline-flex; }
+  .admin-main { margin-left: 0; }
+  .admin-topbar { padding: 0 1rem; }
+  .admin-content { padding: 1.25rem 1rem; }
+  .figures { grid-template-columns: 1fr 1fr; }
+  .figures > div:nth-child(odd) { border-left: 0; }
+  .figures > div:nth-child(n+3) { border-top: 1px solid var(--line); }
+}

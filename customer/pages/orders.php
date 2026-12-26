@@ -25,87 +25,56 @@ $orders = $stmt->fetchAll();
 $page_title = 'My Orders — ' . SITE_NAME;
 require_once __DIR__ . '/../../includes/header.php';
 
-$status_colors = [
-    'pending'   => 'warning',
-    'confirmed' => 'info',
-    'completed' => 'success',
-    'cancelled' => 'danger',
-];
 $status_labels = [
-    'pending'   => 'Awaiting Payment',
-    'confirmed' => 'Paid — Processing',
+    'pending'   => 'Waiting for payment',
+    'confirmed' => 'Paid, being prepared',
     'completed' => 'Completed',
-    'cancelled' => 'Payment Failed',
+    'cancelled' => 'Cancelled',
 ];
 ?>
 
-<main class="py-4">
+<main class="py-5">
 <div class="container">
-
-    <h1 class="catalog-title mb-4"><i class="bi bi-box-seam me-2"></i>My Orders</h1>
+    <h1 class="mb-4">My orders</h1>
 
     <?php if (empty($orders)): ?>
-        <div class="text-center py-5">
-            <i class="bi bi-bag-x display-3 text-muted"></i>
-            <h4 class="mt-3 text-muted">No orders yet</h4>
-            <a href="catalog.php" class="btn btn-primary mt-2">Start Shopping</a>
+        <div class="empty wall rounded-3">
+            <h2>No orders yet</h2>
+            <p>When you buy something, you can follow it here.</p>
+            <a href="catalog.php" class="btn btn-primary">Go to the shop</a>
         </div>
     <?php else: ?>
-
-    <div class="card border-0 shadow-sm">
-        <div class="table-responsive">
-            <table class="table align-middle mb-0">
-                <thead class="table-light">
-                    <tr>
-                        <th class="ps-3">#</th>
-                        <th>Product</th>
-                        <th>Qty</th>
-                        <th>Amount</th>
-                        <th>Status</th>
-                        <th>Date</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                <?php foreach ($orders as $o): ?>
-                <tr>
-                    <td class="ps-3 text-muted small"><?= $o['order_id'] ?></td>
-                    <td>
-                        <div class="d-flex align-items-center gap-2">
-                            <img src="<?= PRODUCT_IMG_URL . htmlspecialchars($o['product_image']) ?>"
-                                 onerror="this.src='<?= SITE_URL ?>/assets/images/placeholder.png'"
-                                 style="width:40px;height:40px;object-fit:cover;border-radius:6px;">
-                            <span class="small fw-semibold"><?= htmlspecialchars($o['product_title']) ?></span>
-                        </div>
-                    </td>
-                    <td><?= $o['order_amount'] ?></td>
-                    <td class="fw-semibold">RM <?= number_format($o['product_price'] * $o['order_amount'], 2) ?></td>
-                    <td>
-                        <span class="badge bg-<?= $status_colors[$o['order_status']] ?? 'secondary' ?>">
-                            <?= $status_labels[$o['order_status']] ?? ucfirst($o['order_status']) ?>
-                        </span>
-                    </td>
-                    <td class="text-muted small"><?= date('d M Y', strtotime($o['order_date'])) ?></td>
-                    <td>
-                        <?php if ($o['order_status'] === 'pending' && $o['bill_code']): ?>
-                            <!-- Let customer retry payment if they abandoned it earlier -->
-                            <a href="<?= TOYYIBPAY_BASE_URL . '/' . htmlspecialchars($o['bill_code']) ?>"
-                               target="_blank" class="btn btn-sm btn-warning">
-                                <i class="bi bi-credit-card"></i> Pay Now
-                            </a>
-                        <?php elseif ($o['bill_code']): ?>
-                            <span class="text-muted small">Ref: <?= htmlspecialchars($o['transaction_ref']) ?></span>
-                        <?php else: ?>
-                            <span class="text-muted small">—</span>
-                        <?php endif; ?>
-                    </td>
-                </tr>
-                <?php endforeach; ?>
-                </tbody>
-            </table>
-        </div>
+    <div class="panel">
+        <table class="table stack">
+            <thead>
+                <tr><th>Product</th><th>Ordered</th><th>Quantity</th><th>Total</th><th>Status</th><th>Payment</th></tr>
+            </thead>
+            <tbody>
+            <?php foreach ($orders as $o): ?>
+            <tr>
+                <td>
+                    <div class="d-flex align-items-center gap-3 text-start">
+                        <img src="<?= PRODUCT_IMG_URL . htmlspecialchars($o['product_image']) ?>" alt="" class="thumb"
+                             onerror="this.onerror=null;this.src='<?= SITE_URL ?>/assets/images/placeholder.png'">
+                        <span class="fw-semibold"><?= htmlspecialchars($o['product_title']) ?></span>
+                    </div>
+                </td>
+                <td data-label="Ordered" class="text-nowrap"><?= date('j M Y', strtotime($o['order_date'])) ?></td>
+                <td data-label="Quantity"><?= $o['order_amount'] ?></td>
+                <td data-label="Total" class="num text-nowrap">RM <?= number_format($o['product_price'] * $o['order_amount'], 2) ?></td>
+                <td data-label="Status"><span class="status status-<?= $o['order_status'] ?>"><?= $status_labels[$o['order_status']] ?></span></td>
+                <td data-label="Payment">
+                    <?php if ($o['order_status'] === 'pending' && $o['bill_code']): ?>
+                        <a href="<?= TOYYIBPAY_BASE_URL . '/' . htmlspecialchars($o['bill_code']) ?>" class="btn btn-primary btn-sm">Pay now</a>
+                    <?php else: ?>
+                        <small class="text-muted text-break"><?= htmlspecialchars($o['transaction_ref'] ?? 'None') ?></small>
+                    <?php endif; ?>
+                </td>
+            </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
     </div>
-
     <?php endif; ?>
 </div>
 </main>

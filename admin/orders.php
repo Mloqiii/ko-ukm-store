@@ -49,88 +49,57 @@ $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
 $orders = $stmt->fetchAll();
 
-$admin_title   = 'Orders';
-$status_colors = ['pending'=>'warning','confirmed'=>'info','completed'=>'success','cancelled'=>'danger'];
+$admin_title = 'Orders';
 
 require_once __DIR__ . '/includes/admin_header.php';
 ?>
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h4 class="fw-bold mb-0">Order Management</h4>
-    <div class="btn-group btn-group-sm">
-        <a href="orders.php" class="btn btn-outline-secondary <?= !$filter ? 'active' : '' ?>">All</a>
-        <a href="orders.php?status=pending" class="btn btn-outline-warning <?= $filter==='pending' ? 'active' : '' ?>">Pending</a>
-        <a href="orders.php?status=confirmed" class="btn btn-outline-info <?= $filter==='confirmed' ? 'active' : '' ?>">Confirmed</a>
-        <a href="orders.php?status=completed" class="btn btn-outline-success <?= $filter==='completed' ? 'active' : '' ?>">Completed</a>
-        <a href="orders.php?status=cancelled" class="btn btn-outline-danger <?= $filter==='cancelled' ? 'active' : '' ?>">Cancelled</a>
-    </div>
+<div class="page-head">
+    <h1>Orders</h1>
+    <nav class="filters" aria-label="Filter by status">
+        <?php foreach (['' => 'All', 'pending' => 'Pending', 'confirmed' => 'Confirmed', 'completed' => 'Completed', 'cancelled' => 'Cancelled'] as $s => $label): ?>
+            <a href="orders.php<?= $s ? '?status=' . $s : '' ?>" <?= $filter === $s ? 'aria-current="true"' : '' ?>><?= $label ?></a>
+        <?php endforeach; ?>
+    </nav>
 </div>
 
-<?php if (isset($_GET['updated'])): ?>
-    <div class="alert alert-success alert-dismissible fade show">Order status updated. <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
-<?php endif; ?>
+<?php if (isset($_GET['updated'])): ?><div class="alert alert-success" role="status">Order updated.</div><?php endif; ?>
 
-<div class="card border-0 shadow-sm">
-    <div class="table-responsive">
-        <table class="table align-middle mb-0">
-            <thead class="table-light">
-                <tr>
-                    <th class="ps-3">#</th>
-                    <th>Customer</th>
-                    <th>Product</th>
-                    <th>Qty</th>
-                    <th>Total</th>
-                    <th>Status</th>
-                    <th>Date</th>
-                    <th>ToyyibPay Ref</th>
-                    <th>Update</th>
-                </tr>
-            </thead>
-            <tbody>
-            <?php if (empty($orders)): ?>
-                <tr><td colspan="9" class="text-center text-muted py-4">No orders found.</td></tr>
-            <?php endif; ?>
-            <?php foreach ($orders as $o): ?>
-            <tr>
-                <td class="ps-3 text-muted small"><?= $o['order_id'] ?></td>
-                <td>
-                    <div class="small fw-semibold"><?= htmlspecialchars($o['customer_name']) ?></div>
-                    <div class="text-muted" style="font-size:0.72rem"><?= htmlspecialchars($o['customer_email']) ?></div>
-                </td>
-                <td class="small"><?= htmlspecialchars($o['product_title']) ?></td>
-                <td><?= $o['order_amount'] ?></td>
-                <td class="fw-semibold">RM <?= number_format($o['product_price'] * $o['order_amount'], 2) ?></td>
-                <td><span class="badge bg-<?= $status_colors[$o['order_status']] ?>"><?= ucfirst($o['order_status']) ?></span></td>
-                <td class="text-muted small"><?= date('d M Y H:i', strtotime($o['order_date'])) ?></td>
-                <td>
-                    <?php if ($o['bill_code']): ?>
-                        <div class="small"><?= htmlspecialchars($o['transaction_ref']) ?></div>
-                        <a href="<?= TOYYIBPAY_BASE_URL . '/' . htmlspecialchars($o['bill_code']) ?>"
-                           target="_blank" class="small">View Bill →</a>
-                    <?php else: ?>
-                        <span class="text-muted small">—</span>
-                    <?php endif; ?>
-                </td>
-                <td>
-                    <form method="POST" class="d-flex gap-1 align-items-center">
-                        <input type="hidden" name="order_id" value="<?= $o['order_id'] ?>">
-                        <select name="order_status" class="form-select form-select-sm" style="width:120px">
-                            <?php foreach ($status_colors as $s => $c): ?>
-                                <option value="<?= $s ?>" <?= $o['order_status'] === $s ? 'selected' : '' ?>>
-                                    <?= ucfirst($s) ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
-                        <button type="submit" name="update_status" class="btn btn-sm btn-primary">
-                            <i class="bi bi-check"></i>
-                        </button>
-                    </form>
-                </td>
-            </tr>
-            <?php endforeach; ?>
-            </tbody>
-        </table>
-    </div>
+<div class="panel table-responsive">
+    <table class="table">
+        <thead><tr><th>Order</th><th>Customer</th><th>Product</th><th class="text-end">Total</th><th>Status</th><th>Payment</th><th>Change status</th></tr></thead>
+        <tbody>
+        <?php if (empty($orders)): ?><tr><td colspan="7" class="text-muted">No orders here.</td></tr><?php endif; ?>
+        <?php foreach ($orders as $o): ?>
+        <tr>
+            <td class="text-nowrap"><?= $o['order_id'] ?><br><small class="text-muted"><?= date('j M Y, H:i', strtotime($o['order_date'])) ?></small></td>
+            <td><span class="fw-semibold"><?= htmlspecialchars($o['customer_name']) ?></span><br><small class="text-muted"><?= htmlspecialchars($o['customer_email']) ?></small></td>
+            <td><?= htmlspecialchars($o['product_title']) ?> × <?= $o['order_amount'] ?></td>
+            <td class="num fw-semibold text-end text-nowrap">RM <?= number_format($o['product_price'] * $o['order_amount'], 2) ?></td>
+            <td><span class="status status-<?= $o['order_status'] ?>"><?= ucfirst($o['order_status']) ?></span></td>
+            <td class="text-nowrap">
+                <?php if ($o['bill_code']): ?>
+                    <a href="<?= TOYYIBPAY_BASE_URL . '/' . htmlspecialchars($o['bill_code']) ?>" target="_blank" rel="noopener"
+                       title="<?= htmlspecialchars($o['transaction_ref']) ?>">Open bill</a>
+                <?php else: ?>
+                    <span class="text-muted">None</span>
+                <?php endif; ?>
+            </td>
+            <td>
+                <form method="POST" class="d-flex gap-2">
+                    <input type="hidden" name="order_id" value="<?= $o['order_id'] ?>">
+                    <select name="order_status" class="form-select form-select-sm" style="width:8.5rem" aria-label="Status of order <?= $o['order_id'] ?>">
+                        <?php foreach (['pending', 'confirmed', 'completed', 'cancelled'] as $s): ?>
+                            <option value="<?= $s ?>" <?= $o['order_status'] === $s ? 'selected' : '' ?>><?= ucfirst($s) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                    <button type="submit" name="update_status" class="btn btn-quiet btn-sm">Save</button>
+                </form>
+            </td>
+        </tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
 </div>
 
 <?php require_once __DIR__ . '/includes/admin_footer.php'; ?>

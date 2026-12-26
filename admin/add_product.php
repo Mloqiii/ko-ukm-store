@@ -61,84 +61,72 @@ $admin_title = 'Add Product';
 require_once __DIR__ . '/includes/admin_header.php';
 ?>
 
-<div class="d-flex align-items-center gap-3 mb-4">
-    <a href="products.php" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i></a>
-    <h4 class="fw-bold mb-0">Add New Product</h4>
-</div>
+<p class="mb-2"><a href="products.php">Back to products</a></p>
+<div class="page-head"><h1>Add product</h1></div>
 
 <?php if (!empty($errors)): ?>
-    <div class="alert alert-danger">
-        <ul class="mb-0 ps-3"><?php foreach ($errors as $e): ?><li><?= htmlspecialchars($e) ?></li><?php endforeach; ?></ul>
+    <div class="alert alert-danger" role="alert">
+        <?php foreach ($errors as $e): ?><p class="mb-1"><?= htmlspecialchars($e) ?></p><?php endforeach; ?>
     </div>
 <?php endif; ?>
 
-<div class="card border-0 shadow-sm">
-    <div class="card-body p-4">
-        <form method="POST" enctype="multipart/form-data">
-            <div class="row g-3">
-                <div class="col-md-8">
-                    <label class="form-label fw-semibold">Product Title <span class="text-danger">*</span></label>
-                    <input type="text" name="product_title" class="form-control"
-                           value="<?= htmlspecialchars($_POST['product_title'] ?? '') ?>" required>
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label fw-semibold">Category <span class="text-danger">*</span></label>
-                    <select name="cat_id" class="form-select" required>
-                        <option value="">Select category…</option>
-                        <?php foreach ($cats as $c): ?>
-                            <option value="<?= $c['cat_id'] ?>" <?= (($_POST['cat_id'] ?? '') == $c['cat_id']) ? 'selected' : '' ?>>
-                                <?= htmlspecialchars($c['cat_title']) ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label fw-semibold">Price (RM) <span class="text-danger">*</span></label>
-                    <input type="number" name="product_price" class="form-control" step="0.01" min="0.01"
-                           value="<?= htmlspecialchars($_POST['product_price'] ?? '') ?>" required>
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label fw-semibold">Stock Quantity <span class="text-danger">*</span></label>
-                    <input type="number" name="product_stock" class="form-control" min="0"
-                           value="<?= htmlspecialchars($_POST['product_stock'] ?? 0) ?>" required>
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label fw-semibold">Product Image</label>
-                    <input type="file" name="product_image" class="form-control" accept="image/*" id="imgInput">
-                    <div class="form-text">JPG/PNG/GIF/WebP, max 3MB</div>
-                </div>
-                <div class="col-12 text-center">
-                    <img id="imgPreview" src="" class="img-fluid rounded border d-none" style="max-height:150px;">
-                </div>
-                <div class="col-12">
-                    <label class="form-label fw-semibold">Description</label>
-                    <textarea name="product_desc" class="form-control" rows="3"><?= htmlspecialchars($_POST['product_desc'] ?? '') ?></textarea>
-                </div>
-                <div class="col-12">
-                    <label class="form-label fw-semibold">Keywords</label>
-                    <input type="text" name="product_keywords" class="form-control" placeholder="e.g. notebook, stationery, ukm"
-                           value="<?= htmlspecialchars($_POST['product_keywords'] ?? '') ?>">
-                    <div class="form-text">Comma-separated for search</div>
-                </div>
-                <div class="col-12 d-flex gap-2">
-                    <button type="submit" class="btn btn-primary px-4">
-                        <i class="bi bi-check-circle me-2"></i>Save Product
-                    </button>
-                    <a href="products.php" class="btn btn-outline-secondary px-4">Cancel</a>
+<form method="POST" enctype="multipart/form-data" class="panel panel-body" style="max-width:46rem">
+    <div class="row g-3">
+        <div class="col-md-7">
+            <label class="form-label" for="product_title">Name</label>
+            <input type="text" id="product_title" name="product_title" class="form-control" maxlength="200"
+                   value="<?= htmlspecialchars($_POST['product_title'] ?? '') ?>" required>
+        </div>
+        <div class="col-md-5">
+            <label class="form-label" for="cat_id">Category</label>
+            <select id="cat_id" name="cat_id" class="form-select" required>
+                <option value="">Choose one</option>
+                <?php foreach ($cats as $c): ?>
+                    <option value="<?= $c['cat_id'] ?>" <?= ($_POST['cat_id'] ?? '') == $c['cat_id'] ? 'selected' : '' ?>><?= htmlspecialchars($c['cat_title']) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <div class="col-6">
+            <label class="form-label" for="product_price">Price (RM)</label>
+            <input type="number" id="product_price" name="product_price" class="form-control" step="0.01" min="0.01"
+                   value="<?= htmlspecialchars($_POST['product_price'] ?? '') ?>" required>
+        </div>
+        <div class="col-6">
+            <label class="form-label" for="product_stock">Stock</label>
+            <input type="number" id="product_stock" name="product_stock" class="form-control" min="0"
+                   value="<?= htmlspecialchars($_POST['product_stock'] ?? '0') ?>" required>
+        </div>
+        <div class="col-12">
+            <label class="form-label" for="imgInput">Photo</label>
+            <div class="d-flex align-items-center gap-3">
+                <img id="imgPreview" src="<?= PRODUCT_IMG_URL . 'default.png' ?>" alt="" class="thumb" style="width:88px;height:88px"
+                     onerror="this.onerror=null;this.src='<?= SITE_URL ?>/assets/images/placeholder.png'">
+                <div class="flex-fill">
+                    <input type="file" id="imgInput" name="product_image" class="form-control" accept="image/jpeg,image/png,image/gif,image/webp" aria-describedby="imgHelp">
+                    <div id="imgHelp" class="form-text">JPG, PNG, GIF or WebP, up to 3 MB. A white background looks best on the shelf.</div>
                 </div>
             </div>
-        </form>
+        </div>
+        <div class="col-12">
+            <label class="form-label" for="product_desc">Description</label>
+            <textarea id="product_desc" name="product_desc" class="form-control" rows="3"><?= htmlspecialchars($_POST['product_desc'] ?? '') ?></textarea>
+        </div>
+        <div class="col-12">
+            <label class="form-label" for="product_keywords">Search words</label>
+            <input type="text" id="product_keywords" name="product_keywords" class="form-control" maxlength="255" aria-describedby="keyHelp"
+                   value="<?= htmlspecialchars($_POST['product_keywords'] ?? '') ?>">
+            <div id="keyHelp" class="form-text">Separate with commas. Shoppers who type these will find the product.</div>
+        </div>
+        <div class="col-12 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Save product</button>
+            <a href="products.php" class="btn btn-quiet">Cancel</a>
+        </div>
     </div>
-</div>
+</form>
 
 <script>
 document.getElementById('imgInput').addEventListener('change', function () {
-    const img = document.getElementById('imgPreview');
-    if (this.files && this.files[0]) {
-        const r = new FileReader();
-        r.onload = e => { img.src = e.target.result; img.classList.remove('d-none'); };
-        r.readAsDataURL(this.files[0]);
-    }
+    if (this.files[0]) document.getElementById('imgPreview').src = URL.createObjectURL(this.files[0]);
 });
 </script>
 

@@ -4,42 +4,33 @@
 // Ko-UKM — Shared footer for customer pages
 // ============================================================
 ?>
-<!-- ── Footer ── -->
-<footer class="footer mt-auto py-4">
+<footer class="site-footer">
     <div class="container">
-        <div class="row gy-3">
-            <div class="col-md-4">
-                <h6 class="footer-brand"><i class="bi bi-bag-heart-fill me-2"></i>Ko-UKM Online Store</h6>
-                <p class="text-muted small mb-0">The official cooperative store serving UKM students and staff. Quality products, fair prices.</p>
+        <div class="row gy-4">
+            <div class="col-md-5">
+                <p class="mb-2"><span class="brand-label">Ko-UKM</span></p>
+                <p class="mb-0">A final year project at Universiti Kebangsaan Malaysia. Payments run in test mode, so no real money moves.</p>
             </div>
-            <div class="col-md-4">
-                <h6 class="text-muted text-uppercase small fw-semibold mb-2">Quick Links</h6>
-                <ul class="list-unstyled small">
-                    <li><a href="<?= SITE_URL ?>/index.php" class="footer-link">Home</a></li>
-                    <li><a href="<?= SITE_URL ?>/customer/pages/catalog.php" class="footer-link">Product Catalog</a></li>
-                    <li><a href="<?= SITE_URL ?>/customer/pages/cart.php" class="footer-link">Shopping Cart</a></li>
-                    <li><a href="<?= SITE_URL ?>/customer/pages/orders.php" class="footer-link">My Orders</a></li>
+            <div class="col-6 col-md-3 offset-md-1">
+                <h2>Your account</h2>
+                <ul>
+                    <li><a href="<?= SITE_URL ?>/customer/pages/orders.php">My orders</a></li>
+                    <li><a href="<?= SITE_URL ?>/customer/pages/cart.php">Cart</a></li>
+                    <li><a href="<?= SITE_URL ?>/admin/login.php">Staff log in</a></li>
                 </ul>
             </div>
-            <div class="col-md-4">
-                <h6 class="text-muted text-uppercase small fw-semibold mb-2">Contact</h6>
-                <ul class="list-unstyled small text-muted">
-                    <li><i class="bi bi-geo-alt me-2"></i>UKM Bangi, 43600 Selangor</li>
-                    <li><i class="bi bi-envelope me-2"></i>ko@ukm.edu.my</li>
-                    <li><i class="bi bi-telephone me-2"></i>+603-8921 5555</li>
+            <div class="col-6 col-md-3">
+                <h2>Shop hours</h2>
+                <ul>
+                    <li>Monday to Friday</li>
+                    <li>8am to 5pm</li>
+                    <li>UKM Bangi, Selangor</li>
                 </ul>
             </div>
-        </div>
-        <hr class="my-3 opacity-25">
-        <div class="text-center text-muted small">
-            &copy; <?= date('Y') ?> Ko-UKM Online Store. All rights reserved.
         </div>
     </div>
 </footer>
 
-<!-- Bootstrap JS Bundle -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<!-- Custom JS -->
 <script src="<?= SITE_URL ?>/assets/js/main.js"></script>
 </body>
 </html>

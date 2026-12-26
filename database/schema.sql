@@ -68,12 +68,12 @@ INSERT INTO categories (cat_id, cat_title) VALUES
   (1, 'Stationery'), (2, 'Food & Beverages'), (3, 'Apparel'),
   (4, 'Books & References'), (5, 'Electronics'), (6, 'Health & Wellness');
 
-INSERT INTO products (cat_id, product_title, product_price, product_desc, product_keywords, product_stock) VALUES
-  (1, 'Ballpoint Pen Set (10 pcs)', 4.00, 'Blue and black ballpoint pens, smooth writing.', 'pen,stationery,writing', 200),
-  (2, 'Mineral Water 500ml (12 pack)', 8.00, 'Mineral water, 500ml per bottle, pack of 12.', 'water,drink,beverage', 80),
-  (2, 'Instant Noodle Assorted', 2.50, 'Assorted flavours of instant noodle.', 'food,noodle,instant', 150),
-  (3, 'UKM T-Shirt (Size M)', 35.00, 'Cotton T-shirt, size M.', 'tshirt,apparel,ukm', 50),
-  (3, 'UKM Cap', 25.00, 'Embroidered cap, one size fits all.', 'cap,hat,apparel,ukm', 60),
-  (4, 'Introduction to Computing', 45.00, 'Recommended first-year computing textbook.', 'book,computing,textbook', 30),
-  (5, 'USB-C Cable 1m', 12.00, 'Fast-charging USB-C cable, nylon braided, 1 metre.', 'usb,cable,electronics', 120),
-  (6, 'Hand Sanitiser 60ml', 3.50, 'Alcohol-based hand sanitiser, 60ml bottle.', 'sanitiser,health,hygiene', 5);
+INSERT INTO products (cat_id, product_title, product_image, product_price, product_desc, product_keywords, product_stock) VALUES
+  (1, 'Ballpoint Pen Set (10 pcs)', 'pens.svg', 4.00, 'Blue and black ballpoint pens, smooth writing.', 'pen,stationery,writing', 200),
+  (2, 'Mineral Water 500ml (12 pack)', 'water.svg', 8.00, 'Mineral water, 500ml per bottle, pack of 12.', 'water,drink,beverage', 80),
+  (2, 'Instant Noodle Assorted', 'noodles.svg', 2.50, 'Assorted flavours of instant noodle.', 'food,noodle,instant', 150),
+  (3, 'UKM T-Shirt (Size M)', 'tshirt.svg', 35.00, 'Cotton T-shirt, size M.', 'tshirt,apparel,ukm', 50),
+  (3, 'UKM Cap', 'cap.svg', 25.00, 'Embroidered cap, one size fits all.', 'cap,hat,apparel,ukm', 60),
+  (4, 'Introduction to Computing', 'book.svg', 45.00, 'Recommended first-year computing textbook.', 'book,computing,textbook', 30),
+  (5, 'USB-C Cable 1m', 'cable.svg', 12.00, 'Fast-charging USB-C cable, nylon braided, 1 metre.', 'usb,cable,electronics', 120),
+  (6, 'Hand Sanitiser 60ml', 'sanitiser.svg', 3.50, 'Alcohol-based hand sanitiser, 60ml bottle.', 'sanitiser,health,hygiene', 5);

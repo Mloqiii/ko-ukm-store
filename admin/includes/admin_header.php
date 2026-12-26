@@ -5,6 +5,14 @@
 // ============================================================
 $admin_page = basename($_SERVER['PHP_SELF']);
 ?>
+<?php
+$admin_menu = [
+    ''          => ['dashboard.php' => 'Dashboard'],
+    'Catalogue' => ['products.php' => 'Products', 'categories.php' => 'Categories'],
+    'Store'     => ['orders.php' => 'Orders', 'customers.php' => 'Customers', 'reports.php' => 'Sales report'],
+];
+$menu_page = in_array($admin_page, ['add_product.php', 'edit_product.php']) ? 'products.php' : $admin_page;
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12,84 +20,31 @@ $admin_page = basename($_SERVER['PHP_SELF']);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($admin_title ?? 'Admin') ?> — Ko-UKM Admin</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..900&display=swap" rel="stylesheet">
     <link href="<?= SITE_URL ?>/assets/css/style.css" rel="stylesheet">
     <link href="<?= SITE_URL ?>/admin/css/admin.css" rel="stylesheet">
 </head>
 <body class="admin-body">
 
-<!-- ── Sidebar ── -->
-<nav class="admin-sidebar" id="adminSidebar">
-    <div class="sidebar-brand">
-        <i class="bi bi-bag-heart-fill me-2"></i>
-        <span>Ko-UKM Admin</span>
-    </div>
-    <ul class="sidebar-nav">
-        <li>
-            <a href="<?= SITE_URL ?>/admin/dashboard.php"
-               class="<?= $admin_page === 'dashboard.php' ? 'active' : '' ?>">
-                <i class="bi bi-speedometer2"></i> Dashboard
-            </a>
-        </li>
-        <li class="sidebar-heading">Catalogue</li>
-        <li>
-            <a href="<?= SITE_URL ?>/admin/products.php"
-               class="<?= in_array($admin_page, ['products.php','add_product.php','edit_product.php']) ? 'active' : '' ?>">
-                <i class="bi bi-box-seam"></i> Products
-            </a>
-        </li>
-        <li>
-            <a href="<?= SITE_URL ?>/admin/categories.php"
-               class="<?= $admin_page === 'categories.php' ? 'active' : '' ?>">
-                <i class="bi bi-tags"></i> Categories
-            </a>
-        </li>
-        <li class="sidebar-heading">Store</li>
-        <li>
-            <a href="<?= SITE_URL ?>/admin/orders.php"
-               class="<?= $admin_page === 'orders.php' ? 'active' : '' ?>">
-                <i class="bi bi-cart-check"></i> Orders
-            </a>
-        </li>
-        <li>
-            <a href="<?= SITE_URL ?>/admin/customers.php"
-               class="<?= $admin_page === 'customers.php' ? 'active' : '' ?>">
-                <i class="bi bi-people"></i> Customers
-            </a>
-        </li>
-        <li>
-            <a href="<?= SITE_URL ?>/admin/reports.php"
-               class="<?= $admin_page === 'reports.php' ? 'active' : '' ?>">
-                <i class="bi bi-bar-chart-line"></i> Sales Report
-            </a>
-        </li>
-        <li class="sidebar-heading">Account</li>
-        <li>
-            <a href="<?= SITE_URL ?>/index.php" target="_blank">
-                <i class="bi bi-shop"></i> View Store
-            </a>
-        </li>
-        <li>
-            <a href="<?= SITE_URL ?>/admin/logout.php" class="text-danger-link">
-                <i class="bi bi-box-arrow-right"></i> Logout
-            </a>
-        </li>
+<nav class="admin-sidebar" id="adminSidebar" aria-label="Admin">
+    <a class="brand" href="<?= SITE_URL ?>/admin/dashboard.php"><span class="brand-label">Ko-UKM</span> Admin</a>
+    <ul>
+        <?php foreach ($admin_menu as $group => $links): ?>
+            <?php if ($group): ?><li class="group"><?= $group ?></li><?php endif; ?>
+            <?php foreach ($links as $file => $label): ?>
+                <li><a href="<?= SITE_URL ?>/admin/<?= $file ?>" <?= $menu_page === $file ? 'aria-current="page"' : '' ?>><?= $label ?></a></li>
+            <?php endforeach; ?>
+        <?php endforeach; ?>
+        <li class="group">Account</li>
+        <li><a href="<?= SITE_URL ?>/index.php" target="_blank" rel="noopener">Open the shop</a></li>
+        <li><a href="<?= SITE_URL ?>/admin/logout.php">Log out</a></li>
     </ul>
 </nav>
+<div class="admin-scrim"></div>
 
-<!-- ── Main Content Area ── -->
-<div class="admin-main" id="adminMain">
-
-    <!-- Topbar -->
-    <div class="admin-topbar d-flex align-items-center justify-content-between px-4">
-        <button class="btn btn-link text-dark p-0" id="sidebarToggle">
-            <i class="bi bi-list fs-5"></i>
-        </button>
-        <div class="d-flex align-items-center gap-3">
-            <span class="text-muted small"><i class="bi bi-person-circle me-1"></i><?= htmlspecialchars($_SESSION['admin_name'] ?? 'Admin') ?></span>
-        </div>
+<div class="admin-main">
+    <div class="admin-topbar">
+        <button type="button" class="btn btn-quiet btn-sm" id="sidebarToggle" aria-controls="adminSidebar" aria-expanded="false">Menu</button>
+        <span class="ms-auto text-muted">Logged in as <?= htmlspecialchars($_SESSION['admin_name'] ?? 'Admin') ?></span>
     </div>
-
-    <!-- Page Content Wrapper -->
-    <div class="admin-content p-4">
+    <main class="admin-content">

@@ -63,170 +63,67 @@ $page_title = 'Register — ' . SITE_NAME;
 require_once __DIR__ . '/../../includes/header.php';
 ?>
 
-<main class="auth-page py-5">
-    <div class="container">
-        <div class="row justify-content-center">
-            <div class="col-lg-6 col-md-8">
+<main class="py-5">
+<div class="container">
+    <div class="form-page">
+        <h1 class="mb-4">Create an account</h1>
 
-                <!-- Card -->
-                <div class="auth-card card border-0 shadow-lg">
-                    <div class="card-body p-4 p-md-5">
-
-                        <!-- Logo / Title -->
-                        <div class="text-center mb-4">
-                            <div class="auth-icon mb-3"><i class="bi bi-person-plus-fill"></i></div>
-                            <h2 class="auth-title">Create Account</h2>
-                            <p class="text-muted small">Join Ko-UKM : UKM's Cooperative Online Store</p>
-                        </div>
-
-                        <!-- Error alerts -->
-                        <?php if (!empty($errors)): ?>
-                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                                <i class="bi bi-exclamation-triangle-fill me-2"></i>
-                                <strong>Please fix the following:</strong>
-                                <ul class="mb-0 mt-1 ps-3">
-                                    <?php foreach ($errors as $e): ?>
-                                        <li><?= htmlspecialchars($e) ?></li>
-                                    <?php endforeach; ?>
-                                </ul>
-                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                            </div>
-                        <?php endif; ?>
-
-                        <!-- Registration Form -->
-                        <form method="POST" action="" novalidate>
-
-                            <!-- Full Name -->
-                            <div class="mb-3">
-                                <label class="form-label fw-semibold" for="customer_name">
-                                    <i class="bi bi-person me-1 text-primary"></i>Full Name
-                                </label>
-                                <input type="text" class="form-control form-control-lg" id="customer_name"
-                                       name="customer_name" placeholder="e.g. Ahmad bin Abdullah"
-                                       value="<?= htmlspecialchars($_POST['customer_name'] ?? '') ?>" required>
-                            </div>
-
-                            <!-- Email -->
-                            <div class="mb-3">
-                                <label class="form-label fw-semibold" for="customer_email">
-                                    <i class="bi bi-envelope me-1 text-primary"></i>Email Address
-                                </label>
-                                <input type="email" class="form-control form-control-lg" id="customer_email"
-                                       name="customer_email" placeholder="e.g. ahmad@siswa.ukm.edu.my"
-                                       value="<?= htmlspecialchars($_POST['customer_email'] ?? '') ?>" required>
-                            </div>
-
-                            <!-- Password row -->
-                            <div class="row g-3 mb-3">
-                                <div class="col-md-6">
-                                    <label class="form-label fw-semibold" for="customer_pass">
-                                        <i class="bi bi-lock me-1 text-primary"></i>Password
-                                    </label>
-                                    <div class="input-group">
-                                        <input type="password" class="form-control" id="customer_pass"
-                                               name="customer_pass" placeholder="Min 8 characters" required>
-                                        <button class="btn btn-outline-secondary" type="button" id="togglePass1">
-                                            <i class="bi bi-eye"></i>
-                                        </button>
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label fw-semibold" for="customer_confirm_pass">
-                                        <i class="bi bi-lock-fill me-1 text-primary"></i>Confirm
-                                    </label>
-                                    <div class="input-group">
-                                        <input type="password" class="form-control" id="customer_confirm_pass"
-                                               name="customer_confirm_pass" placeholder="Repeat password" required>
-                                        <button class="btn btn-outline-secondary" type="button" id="togglePass2">
-                                            <i class="bi bi-eye"></i>
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Password strength indicator -->
-                            <div class="mb-3">
-                                <div class="progress" style="height:4px;">
-                                    <div class="progress-bar" id="passStrengthBar" role="progressbar" style="width:0%"></div>
-                                </div>
-                                <small class="text-muted" id="passStrengthLabel"></small>
-                            </div>
-
-                            <!-- Contact -->
-                            <div class="mb-3">
-                                <label class="form-label fw-semibold" for="customer_contact">
-                                    <i class="bi bi-telephone me-1 text-primary"></i>Contact Number <span class="text-muted fw-normal">(optional)</span>
-                                </label>
-                                <input type="text" class="form-control" id="customer_contact"
-                                       name="customer_contact" placeholder="e.g. 0123456789"
-                                       value="<?= htmlspecialchars($_POST['customer_contact'] ?? '') ?>">
-                            </div>
-
-                            <!-- Address -->
-                            <div class="mb-4">
-                                <label class="form-label fw-semibold" for="customer_address">
-                                    <i class="bi bi-geo-alt me-1 text-primary"></i>Delivery Address <span class="text-muted fw-normal">(optional)</span>
-                                </label>
-                                <textarea class="form-control" id="customer_address" name="customer_address"
-                                          rows="2" placeholder="College/Faculty/Room No."><?= htmlspecialchars($_POST['customer_address'] ?? '') ?></textarea>
-                            </div>
-
-                            <!-- Submit -->
-                            <div class="d-grid mb-3">
-                                <button type="submit" class="btn btn-primary btn-lg fw-semibold">
-                                    <i class="bi bi-check-circle me-2"></i>Create My Account
-                                </button>
-                            </div>
-
-                            <p class="text-center text-muted small mb-0">
-                                Already have an account?
-                                <a href="<?= SITE_URL ?>/customer/pages/login.php" class="text-primary fw-semibold">Sign In</a>
-                            </p>
-                        </form>
-                    </div>
-                </div>
-
+        <?php if (!empty($errors)): ?>
+            <div class="alert alert-danger" role="alert">
+                <?php foreach ($errors as $e): ?><p class="mb-1"><?= htmlspecialchars($e) ?></p><?php endforeach; ?>
             </div>
-        </div>
+        <?php endif; ?>
+
+        <form method="POST" action="">
+            <div class="mb-3">
+                <label class="form-label" for="customer_name">Full name</label>
+                <input type="text" class="form-control" id="customer_name" name="customer_name" autocomplete="name"
+                       value="<?= htmlspecialchars($_POST['customer_name'] ?? '') ?>" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="customer_email">Email</label>
+                <input type="email" class="form-control" id="customer_email" name="customer_email" autocomplete="email"
+                       value="<?= htmlspecialchars($_POST['customer_email'] ?? '') ?>" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="customer_pass">Password</label>
+                <div class="input-group">
+                    <input type="password" class="form-control" id="customer_pass" name="customer_pass" autocomplete="new-password"
+                           minlength="8" aria-describedby="passHelp" required>
+                    <button class="btn btn-quiet" type="button" data-show-password="customer_pass" aria-label="Show password">Show</button>
+                </div>
+                <div class="strength" aria-hidden="true"><span id="passStrengthBar"></span></div>
+                <div id="passHelp" class="form-text">At least 8 characters. <span id="passStrengthLabel" aria-live="polite"></span></div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="customer_confirm_pass">Repeat password</label>
+                <div class="input-group">
+                    <input type="password" class="form-control" id="customer_confirm_pass" name="customer_confirm_pass" autocomplete="new-password" required>
+                    <button class="btn btn-quiet" type="button" data-show-password="customer_confirm_pass" aria-label="Show password">Show</button>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="customer_contact">Phone number <span class="fw-normal text-muted">(optional)</span></label>
+                <input type="tel" class="form-control" id="customer_contact" name="customer_contact" autocomplete="tel"
+                       value="<?= htmlspecialchars($_POST['customer_contact'] ?? '') ?>">
+            </div>
+            <div class="mb-4">
+                <label class="form-label" for="customer_address">Delivery address <span class="fw-normal text-muted">(optional)</span></label>
+                <textarea class="form-control" id="customer_address" name="customer_address" rows="2" aria-describedby="addressHelp"><?= htmlspecialchars($_POST['customer_address'] ?? '') ?></textarea>
+                <div id="addressHelp" class="form-text">For example, your college and room number.</div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg w-100">Create account</button>
+        </form>
+        <p class="mt-4 mb-0">Already have an account? <a href="<?= SITE_URL ?>/customer/pages/login.php">Log in</a></p>
     </div>
+</div>
 </main>
 
 <script>
-// Toggle password visibility
-function toggleVisibility(btnId, inputId) {
-    document.getElementById(btnId).addEventListener('click', function () {
-        const inp  = document.getElementById(inputId);
-        const icon = this.querySelector('i');
-        inp.type   = inp.type === 'password' ? 'text' : 'password';
-        icon.classList.toggle('bi-eye');
-        icon.classList.toggle('bi-eye-slash');
-    });
-}
-toggleVisibility('togglePass1', 'customer_pass');
-toggleVisibility('togglePass2', 'customer_confirm_pass');
-
-// Password strength meter
 document.getElementById('customer_pass').addEventListener('input', function () {
-    const val   = this.value;
-    const bar   = document.getElementById('passStrengthBar');
-    const label = document.getElementById('passStrengthLabel');
-    let score   = 0;
-    if (val.length >= 8)              score++;
-    if (/[A-Z]/.test(val))            score++;
-    if (/[0-9]/.test(val))            score++;
-    if (/[^A-Za-z0-9]/.test(val))     score++;
-
-    const levels = [
-        { pct: 0,   cls: '',          text: '' },
-        { pct: 25,  cls: 'bg-danger', text: 'Weak' },
-        { pct: 50,  cls: 'bg-warning',text: 'Fair' },
-        { pct: 75,  cls: 'bg-info',   text: 'Good' },
-        { pct: 100, cls: 'bg-success',text: 'Strong' },
-    ];
-    const l = levels[score];
-    bar.style.width    = l.pct + '%';
-    bar.className      = 'progress-bar ' + l.cls;
-    label.textContent  = l.text ? 'Strength: ' + l.text : '';
+    const score = [this.value.length >= 8, /[A-Z]/.test(this.value), /[0-9]/.test(this.value), /[^A-Za-z0-9]/.test(this.value)].filter(Boolean).length;
+    document.getElementById('passStrengthBar').style.width = score * 25 + '%';
+    document.getElementById('passStrengthLabel').textContent = this.value ? 'Strength: ' + ['weak', 'weak', 'fair', 'good', 'strong'][score] + '.' : '';
 });
 </script>
 

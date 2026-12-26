@@ -10,6 +10,9 @@ $pdo = getDB();
 // Date range filter
 $from = $_GET['from'] ?? date('Y-m-01');
 $to   = $_GET['to']   ?? date('Y-m-d');
+// Dates go into the page and the CSV file name, so accept nothing but a date
+if (!preg_match('/^\d{4}-\d{2}-\d{2}$/D', $from)) $from = date('Y-m-01');
+if (!preg_match('/^\d{4}-\d{2}-\d{2}$/D', $to))   $to   = date('Y-m-d');
 
 // ── Fetch order details for the selected range (needed by BOTH the ──
 // ── HTML table below AND the CSV export, so we fetch it once here) ──
@@ -71,10 +74,11 @@ $revenue = $rev->fetchColumn();
 
 // Total orders in range
 $ord_count = $pdo->prepare(
-    "SELECT COUNT(*) FROM orders WHERE DATE(order_date) BETWEEN ? AND ?"
+    "SELECT COUNT(*) AS total, COALESCE(SUM(order_status = 'completed'), 0) AS completed
+     FROM orders WHERE DATE(order_date) BETWEEN ? AND ?"
 );
 $ord_count->execute([$from, $to]);
-$order_count = $ord_count->fetchColumn();
+['total' => $order_count, 'completed' => $completed_count] = $ord_count->fetch();
 
 // Top 5 products by revenue
 $top = $pdo->prepare(
@@ -98,156 +102,108 @@ $daily = $pdo->prepare(
 $daily->execute([$from, $to]);
 $daily_data = $daily->fetchAll();
 
-$admin_title   = 'Sales Report';
-$status_colors = ['pending'=>'warning','confirmed'=>'info','completed'=>'success','cancelled'=>'danger'];
+$admin_title = 'Sales report';
 require_once __DIR__ . '/includes/admin_header.php';
 ?>
 
-<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-    <h4 class="fw-bold mb-0">Sales Report</h4>
-    <form method="GET" class="d-flex align-items-center gap-2">
-        <input type="date" name="from" class="form-control form-control-sm" value="<?= $from ?>" style="width:140px">
-        <span class="text-muted small">to</span>
-        <input type="date" name="to"   class="form-control form-control-sm" value="<?= $to ?>"   style="width:140px">
-        <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+<div class="page-head">
+    <h1>Sales report</h1>
+    <form method="GET" class="d-flex flex-wrap align-items-end gap-2">
+        <div><label class="form-label" for="from">From</label><input type="date" id="from" name="from" class="form-control form-control-sm" value="<?= $from ?>"></div>
+        <div><label class="form-label" for="to">To</label><input type="date" id="to" name="to" class="form-control form-control-sm" value="<?= $to ?>"></div>
+        <button type="submit" class="btn btn-primary btn-sm">Show</button>
+        <a href="?from=<?= $from ?>&to=<?= $to ?>&export=1" class="btn btn-quiet btn-sm">Download CSV</a>
     </form>
 </div>
 
-<div class="row g-3 mb-4">
-    <div class="col-sm-6 col-md-3">
-        <div class="stat-card card border-0 shadow-sm h-100">
-            <div class="card-body">
-                <p class="stat-label">Revenue</p>
-                <h3 class="stat-value text-success">RM <?= number_format($revenue, 2) ?></h3>
-                <span class="text-muted small">Completed orders</span>
-            </div>
-        </div>
-    </div>
-    <div class="col-sm-6 col-md-3">
-        <div class="stat-card card border-0 shadow-sm h-100">
-            <div class="card-body">
-                <p class="stat-label">Total Orders</p>
-                <h3 class="stat-value"><?= $order_count ?></h3>
-                <span class="text-muted small">All statuses</span>
-            </div>
-        </div>
-    </div>
-    <div class="col-sm-6 col-md-3">
-        <div class="stat-card card border-0 shadow-sm h-100">
-            <div class="card-body">
-                <p class="stat-label">Avg Order Value</p>
-                <h3 class="stat-value">RM <?= $order_count > 0 ? number_format($revenue / $order_count, 2) : '0.00' ?></h3>
-                <span class="text-muted small">Completed</span>
-            </div>
-        </div>
-    </div>
-    <div class="col-sm-6 col-md-3">
-        <div class="stat-card card border-0 shadow-sm h-100">
-            <div class="card-body">
-                <p class="stat-label">Top Product</p>
-                <h6 class="stat-value fs-6"><?= !empty($top_products) ? htmlspecialchars(substr($top_products[0]['product_title'], 0, 20)) . '…' : '—' ?></h6>
-                <span class="text-muted small"><?= !empty($top_products) ? $top_products[0]['units_sold'] . ' units' : '' ?></span>
-            </div>
-        </div>
-    </div>
-</div>
+<dl class="panel figures">
+    <div><dt>Revenue</dt><dd class="num">RM <?= number_format($revenue, 2) ?></dd><small>Completed orders</small></div>
+    <div><dt>Average order</dt><dd class="num">RM <?= number_format($completed_count > 0 ? $revenue / $completed_count : 0, 2) ?></dd><small>Completed orders</small></div>
+    <div><dt>Orders</dt><dd><?= $order_count ?></dd><small><?= $completed_count ?> completed</small></div>
+    <div><dt>Best seller</dt><dd class="words"><?= $top_products ? htmlspecialchars($top_products[0]['product_title']) : 'None yet' ?></dd><small><?= $top_products ? $top_products[0]['units_sold'] . ' sold' : '' ?></small></div>
+</dl>
 
 <div class="row g-4">
-    <div class="col-lg-8">
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-white py-3">
-                <h6 class="fw-bold mb-0">Daily Revenue (RM)</h6>
+    <div class="col-xl-7">
+        <section class="panel h-100">
+            <div class="panel-head"><h2>Revenue on days with sales</h2></div>
+            <div class="panel-body">
+                <?php if ($daily_data): ?>
+                    <div style="height:260px"><canvas id="revenueChart" role="img" aria-label="Bar chart of revenue on days with sales. The orders are listed in the table below."></canvas></div>
+                <?php else: ?>
+                    <p class="text-muted mb-0">No completed orders between these dates.</p>
+                <?php endif; ?>
             </div>
-            <div class="card-body">
-                <canvas id="revenueChart" height="100"></canvas>
-            </div>
-        </div>
+        </section>
     </div>
-
-    <div class="col-lg-4">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-header bg-white py-3">
-                <h6 class="fw-bold mb-0">Top 5 Products</h6>
-            </div>
-            <div class="card-body p-0">
-                <table class="table table-sm mb-0">
-                    <thead class="table-light"><tr><th class="ps-3">Product</th><th>Units</th><th>Revenue</th></tr></thead>
+    <div class="col-xl-5">
+        <section class="panel h-100">
+            <div class="panel-head"><h2>Top products</h2></div>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead><tr><th>Product</th><th class="text-end">Sold</th><th class="text-end">Revenue</th></tr></thead>
                     <tbody>
+                    <?php if (empty($top_products)): ?><tr><td colspan="3" class="text-muted">No sales between these dates.</td></tr><?php endif; ?>
                     <?php foreach ($top_products as $tp): ?>
                     <tr>
-                        <td class="ps-3 small"><?= htmlspecialchars(substr($tp['product_title'], 0, 22)) ?>…</td>
-                        <td class="small"><?= $tp['units_sold'] ?></td>
-                        <td class="small fw-semibold">RM <?= number_format($tp['revenue'], 2) ?></td>
+                        <td><?= htmlspecialchars($tp['product_title']) ?></td>
+                        <td class="num text-end"><?= $tp['units_sold'] ?></td>
+                        <td class="num text-end text-nowrap">RM <?= number_format($tp['revenue'], 2) ?></td>
                     </tr>
                     <?php endforeach; ?>
-                    <?php if (empty($top_products)): ?>
-                        <tr><td colspan="3" class="text-center text-muted small py-3">No data</td></tr>
-                    <?php endif; ?>
                     </tbody>
                 </table>
             </div>
-        </div>
+        </section>
     </div>
-
     <div class="col-12">
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
-                <h6 class="fw-bold mb-0">Order Detail (<?= date('d M Y', strtotime($from)) ?> – <?= date('d M Y', strtotime($to)) ?>)</h6>
-                <a href="?from=<?= $from ?>&to=<?= $to ?>&export=1" class="btn btn-sm btn-outline-success">
-                    <i class="bi bi-download me-1"></i>Export CSV
-                </a>
-            </div>
+        <section class="panel">
+            <div class="panel-head"><h2>Orders from <?= date('j M Y', strtotime($from)) ?> to <?= date('j M Y', strtotime($to)) ?></h2></div>
             <div class="table-responsive">
-                <table class="table align-middle mb-0 small">
-                    <thead class="table-light">
-                        <tr><th class="ps-3">#</th><th>Date</th><th>Customer</th><th>Product</th><th>Qty</th><th>Total</th><th>Status</th></tr>
-                    </thead>
+                <table class="table">
+                    <thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Product</th><th class="text-end">Quantity</th><th class="text-end">Total</th><th>Status</th></tr></thead>
                     <tbody>
+                    <?php if (empty($order_details)): ?><tr><td colspan="7" class="text-muted">No orders between these dates.</td></tr><?php endif; ?>
                     <?php foreach ($order_details as $o): ?>
                     <tr>
-                        <td class="ps-3 text-muted"><?= $o['order_id'] ?></td>
-                        <td class="text-muted"><?= date('d M Y', strtotime($o['order_date'])) ?></td>
+                        <td class="text-muted"><?= $o['order_id'] ?></td>
+                        <td class="text-nowrap"><?= date('j M Y', strtotime($o['order_date'])) ?></td>
                         <td class="fw-semibold"><?= htmlspecialchars($o['customer_name']) ?></td>
                         <td><?= htmlspecialchars($o['product_title']) ?></td>
-                        <td><?= $o['order_amount'] ?></td>
-                        <td class="fw-semibold">RM <?= number_format($o['product_price'] * $o['order_amount'], 2) ?></td>
-                        <td><span class="badge bg-<?= $status_colors[$o['order_status']] ?>"><?= ucfirst($o['order_status']) ?></span></td>
+                        <td class="num text-end"><?= $o['order_amount'] ?></td>
+                        <td class="num text-end text-nowrap">RM <?= number_format($o['product_price'] * $o['order_amount'], 2) ?></td>
+                        <td><span class="status status-<?= $o['order_status'] ?>"><?= ucfirst($o['order_status']) ?></span></td>
                     </tr>
                     <?php endforeach; ?>
-                    <?php if (empty($order_details)): ?>
-                        <tr><td colspan="7" class="text-center text-muted py-4">No orders in this date range.</td></tr>
-                    <?php endif; ?>
                     </tbody>
                 </table>
             </div>
-        </div>
+        </section>
     </div>
 </div>
 
+<?php if ($daily_data): ?>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script>
-const labels = <?= json_encode(array_column($daily_data, 'day')) ?>;
-const data   = <?= json_encode(array_map('floatval', array_column($daily_data, 'revenue'))) ?>;
-
+const days = <?= json_encode(array_map(fn($d) => date('j M', strtotime($d['day'])), $daily_data)) ?>;
+const revenue = <?= json_encode(array_map('floatval', array_column($daily_data, 'revenue'))) ?>;
+Chart.defaults.font.family = 'Archivo, sans-serif';
+Chart.defaults.font.size = 13;
+Chart.defaults.color = '#56617a';
 new Chart(document.getElementById('revenueChart'), {
     type: 'bar',
-    data: {
-        labels,
-        datasets: [{
-            label: 'Revenue (RM)',
-            data,
-            backgroundColor: 'rgba(13,110,253,0.15)',
-            borderColor: '#0d6efd',
-            borderWidth: 2,
-            borderRadius: 6,
-        }]
-    },
+    data: { labels: days, datasets: [{ data: revenue, backgroundColor: '#2340a8', borderRadius: 4, maxBarThickness: 24 }] },
     options: {
-        responsive: true,
-        plugins: { legend: { display: false } },
-        scales: { y: { beginAtZero: true, ticks: { callback: v => 'RM ' + v } } }
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: { legend: { display: false }, tooltip: { displayColors: false, callbacks: { label: c => 'RM ' + c.parsed.y.toFixed(2) } } },
+        scales: {
+            x: { grid: { display: false }, border: { color: '#97a4b8' } },
+            y: { beginAtZero: true, border: { display: false }, grid: { color: '#e8edf3' }, ticks: { maxTicksLimit: 5, callback: v => 'RM ' + v } }
+        }
     }
 });
 </script>
+<?php endif; ?>
 
 <?php require_once __DIR__ . '/includes/admin_footer.php'; ?>

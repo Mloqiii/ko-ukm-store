@@ -42,7 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['place_order'])) {
         $s->execute([$item['product_id']]);
         $row = $s->fetch();
         if (!$row || $row['product_stock'] < $item['qty']) {
-            $errors[] = '"' . htmlspecialchars($item['product_title']) . '" tidak lagi mempunyai stok yang cukup.';
+            $errors[] = 'There is not enough stock left for "' . $item['product_title'] . '". Change the quantity in your cart.';
         }
     }
 
@@ -70,7 +70,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['place_order'])) {
         // 4. Create the ToyyibPay Bill via API
         $billCode = toyyibpay_create_bill(
             billName:        'KoUKM ' . $transactionRef,
-            billDescription: 'Pembelian ' . count($cart) . ' produk di Ko-UKM Online Store',
+            billDescription: 'Purchase of ' . count($cart) . ' products at KoUKM Online Store',
             amountRM:        $total,
             referenceNo:     $transactionRef,
             customerName:    $customer['customer_name'],
@@ -79,7 +79,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['place_order'])) {
         );
 
         if ($billCode === false) {
-            $errors[] = 'Gagal menyambung ke ToyyibPay. Sila cuba semula sebentar lagi.';
+            $errors[] = 'We could not reach ToyyibPay, so nothing was charged. Try again in a few minutes.';
             // Roll back the pending order rows we just created for this attempt
             $pdo->prepare('DELETE FROM orders WHERE transaction_ref = ?')->execute([$transactionRef]);
         } else {
@@ -99,86 +99,47 @@ $page_title = 'Checkout — ' . SITE_NAME;
 require_once __DIR__ . '/../../includes/header.php';
 ?>
 
-<main class="py-4">
+<main class="py-5">
 <div class="container">
-    <h1 class="catalog-title mb-4"><i class="bi bi-credit-card me-2"></i>Checkout</h1>
+    <h1 class="mb-4">Checkout</h1>
 
     <?php if (!empty($errors)): ?>
-        <div class="alert alert-danger">
-            <i class="bi bi-exclamation-triangle-fill me-2"></i><strong>Sila betulkan:</strong>
-            <ul class="mb-0 mt-1 ps-3">
-                <?php foreach ($errors as $e): ?><li><?= htmlspecialchars($e) ?></li><?php endforeach; ?>
-            </ul>
+        <div class="alert alert-danger" role="alert">
+            <?php foreach ($errors as $e): ?><p class="mb-1"><?= htmlspecialchars($e) ?></p><?php endforeach; ?>
         </div>
     <?php endif; ?>
 
-    <form method="POST">
-    <div class="row g-4">
-
-        <!-- Left: Delivery Info -->
+    <form method="POST" class="row g-4">
         <div class="col-lg-7">
-            <div class="card border-0 shadow-sm mb-4">
-                <div class="card-body p-4">
-                    <h5 class="fw-bold mb-3"><i class="bi bi-geo-alt me-2 text-primary"></i>Delivery Details</h5>
-                    <div class="mb-2">
-                        <label class="form-label small text-muted">Name</label>
-                        <input type="text" class="form-control" value="<?= htmlspecialchars($customer['customer_name']) ?>" readonly>
-                    </div>
-                    <div class="mb-2">
-                        <label class="form-label small text-muted">Email</label>
-                        <input type="text" class="form-control" value="<?= htmlspecialchars($customer['customer_email']) ?>" readonly>
-                    </div>
-                    <div class="mb-0">
-                        <label class="form-label small text-muted">Contact</label>
-                        <input type="text" class="form-control" value="<?= htmlspecialchars($customer['customer_contact'] ?? '') ?>" readonly>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Payment method info card -->
-            <div class="card border-0 shadow-sm">
-                <div class="card-body p-4">
-                    <h5 class="fw-bold mb-1"><i class="bi bi-shield-check me-2 text-primary"></i>Payment Method</h5>
-                    <p class="text-muted small mb-3">
-                        You will be redirected to <strong>ToyyibPay</strong> (Sandbox) to complete payment
-                        via online banking (FPX). No manual receipt upload needed, payment status is
-                        confirmed automatically.
-                    </p>
-                    <div class="d-flex align-items-center gap-2 p-3 bg-light rounded">
-                        <i class="bi bi-bank2 fs-3 text-primary"></i>
-                        <div>
-                            <div class="fw-semibold small"></div>
-                            <div class="text-muted" style="font-size:0.75rem"></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            <section class="panel panel-body mb-4">
+                <h2 class="mb-3">Your details</h2>
+                <dl class="details">
+                    <dt>Name</dt><dd><?= htmlspecialchars($customer['customer_name']) ?></dd>
+                    <dt>Email</dt><dd><?= htmlspecialchars($customer['customer_email']) ?></dd>
+                    <dt>Phone</dt><dd><?= htmlspecialchars($customer['customer_contact'] ?: 'Not given') ?></dd>
+                    <dt>Deliver to</dt><dd><?= nl2br(htmlspecialchars($customer['customer_address'] ?: 'Not given')) ?></dd>
+                </dl>
+            </section>
+            <section class="panel panel-body">
+                <h2>Online banking (FPX)</h2>
+                <p class="mb-0">Next, ToyyibPay opens so you can choose your bank. When you finish, you come back here and we confirm the payment for you. This shop uses ToyyibPay's test mode, so no real money is taken.</p>
+            </section>
         </div>
 
-        <!-- Right: Order Summary -->
         <div class="col-lg-5">
-            <div class="card border-0 shadow-sm">
-                <div class="card-body p-4">
-                    <h5 class="fw-bold mb-3">Order Summary</h5>
+            <div class="summary">
+                <h2 class="mb-3">Order summary</h2>
+                <dl>
                     <?php foreach ($cart as $item): ?>
-                    <div class="d-flex justify-content-between mb-2 small">
-                        <span><?= htmlspecialchars($item['product_title']) ?> &times;<?= $item['qty'] ?></span>
-                        <span>RM <?= number_format($item['product_price'] * $item['qty'], 2) ?></span>
-                    </div>
+                        <dt><?= htmlspecialchars($item['product_title']) ?> × <?= $item['qty'] ?></dt>
+                        <dd>RM <?= number_format($item['product_price'] * $item['qty'], 2) ?></dd>
                     <?php endforeach; ?>
-                    <hr>
-                    <div class="d-flex justify-content-between fw-bold fs-5 mb-4">
-                        <span>Total</span>
-                        <span class="text-primary">RM <?= number_format($total, 2) ?></span>
-                    </div>
-                    <button type="submit" name="place_order" value="1" class="btn btn-primary w-100 btn-lg fw-semibold">
-                        <i class="bi bi-bank2 me-2"></i>Pay
-                    </button>
-                    <a href="cart.php" class="btn btn-outline-secondary w-100 mt-2">← Back to Cart</a>
-                </div>
+                    <dt class="total">Total</dt><dd class="total">RM <?= number_format($total, 2) ?></dd>
+                </dl>
+                <button type="submit" name="place_order" value="1" class="btn btn-primary btn-lg w-100 mt-4">Pay RM <?= number_format($total, 2) ?></button>
+                <a href="cart.php" class="btn btn-quiet w-100 mt-2">Back to cart</a>
             </div>
         </div>
-    </div>
     </form>
 </div>
 </main>

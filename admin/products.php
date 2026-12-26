@@ -33,64 +33,39 @@ $admin_title = 'Products';
 require_once __DIR__ . '/includes/admin_header.php';
 ?>
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h4 class="fw-bold mb-0">Products</h4>
-    <a href="add_product.php" class="btn btn-primary"><i class="bi bi-plus-circle me-2"></i>Add Product</a>
+<div class="page-head">
+    <h1>Products</h1>
+    <a href="add_product.php" class="btn btn-primary">Add product</a>
 </div>
 
-<?php if (isset($_GET['deleted'])): ?>
-    <div class="alert alert-success alert-dismissible fade show">Product deleted. <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
-<?php endif; ?>
-<?php if (isset($_GET['saved'])): ?>
-    <div class="alert alert-success alert-dismissible fade show">Product saved successfully. <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
-<?php endif; ?>
+<?php if (isset($_GET['deleted'])): ?><div class="alert alert-success" role="status">Product deleted.</div><?php endif; ?>
+<?php if (isset($_GET['saved'])): ?><div class="alert alert-success" role="status">Product saved.</div><?php endif; ?>
 
-<div class="card border-0 shadow-sm">
-    <div class="table-responsive">
-        <table class="table align-middle mb-0" id="productsTable">
-            <thead class="table-light">
-                <tr>
-                    <th class="ps-3">#</th>
-                    <th>Image</th>
-                    <th>Title</th>
-                    <th>Category</th>
-                    <th>Price</th>
-                    <th>Stock</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-            <?php foreach ($products as $p): ?>
-            <tr>
-                <td class="ps-3 text-muted small"><?= $p['product_id'] ?></td>
-                <td>
-                    <img src="<?= PRODUCT_IMG_URL . htmlspecialchars($p['product_image']) ?>"
-                         onerror="this.src='<?= SITE_URL ?>/assets/images/placeholder.png'"
-                         style="width:48px;height:48px;object-fit:cover;border-radius:6px;">
-                </td>
-                <td class="fw-semibold small"><?= htmlspecialchars($p['product_title']) ?></td>
-                <td><span class="badge bg-primary"><?= htmlspecialchars($p['cat_title']) ?></span></td>
-                <td>RM <?= number_format($p['product_price'], 2) ?></td>
-                <td>
-                    <span class="badge bg-<?= $p['product_stock'] <= 5 ? 'danger' : ($p['product_stock'] <= 20 ? 'warning text-dark' : 'success') ?>">
-                        <?= $p['product_stock'] ?>
-                    </span>
-                </td>
-                <td>
-                    <a href="edit_product.php?id=<?= $p['product_id'] ?>" class="btn btn-sm btn-outline-primary me-1">
-                        <i class="bi bi-pencil"></i>
-                    </a>
-                    <a href="products.php?delete=<?= $p['product_id'] ?>"
-                       class="btn btn-sm btn-outline-danger"
-                       onclick="return confirm('Delete this product?')">
-                        <i class="bi bi-trash"></i>
-                    </a>
-                </td>
-            </tr>
-            <?php endforeach; ?>
-            </tbody>
-        </table>
-    </div>
+<div class="panel table-responsive">
+    <table class="table">
+        <thead><tr><th>Product</th><th>Category</th><th class="text-end">Price</th><th class="text-end">Stock</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+        <tbody>
+        <?php foreach ($products as $p): ?>
+        <tr>
+            <td>
+                <div class="d-flex align-items-center gap-3">
+                    <img src="<?= PRODUCT_IMG_URL . htmlspecialchars($p['product_image']) ?>" alt="" class="thumb"
+                         onerror="this.onerror=null;this.src='<?= SITE_URL ?>/assets/images/placeholder.png'">
+                    <span class="fw-semibold"><?= htmlspecialchars($p['product_title']) ?></span>
+                </div>
+            </td>
+            <td><?= htmlspecialchars($p['cat_title']) ?></td>
+            <td class="num text-end text-nowrap">RM <?= number_format($p['product_price'], 2) ?></td>
+            <td class="num text-end text-nowrap <?= $p['product_stock'] <= 5 ? 'low' : '' ?>"><?= $p['product_stock'] ?><?= $p['product_stock'] <= 5 ? ' (low)' : '' ?></td>
+            <td class="text-end text-nowrap">
+                <a href="edit_product.php?id=<?= $p['product_id'] ?>" class="btn btn-quiet btn-sm" aria-label="Edit <?= htmlspecialchars($p['product_title']) ?>">Edit</a>
+                <a href="products.php?delete=<?= $p['product_id'] ?>" class="btn-remove ms-2" aria-label="Delete <?= htmlspecialchars($p['product_title']) ?>"
+                   onclick="return confirm('Delete this product? Its past orders are deleted too.')">Delete</a>
+            </td>
+        </tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
 </div>
 
 <?php require_once __DIR__ . '/includes/admin_footer.php'; ?>

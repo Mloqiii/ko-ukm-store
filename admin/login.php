@@ -39,53 +39,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Login — Ko-UKM</title>
+    <title>Staff log in — Ko-UKM</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..900&display=swap" rel="stylesheet">
     <link href="<?= SITE_URL ?>/assets/css/style.css" rel="stylesheet">
     <link href="<?= SITE_URL ?>/admin/css/admin.css" rel="stylesheet">
 </head>
 <body class="admin-login-page">
 
-<div class="container-fluid min-vh-100 d-flex align-items-center justify-content-center">
-    <div class="col-sm-8 col-md-5 col-lg-4">
-        <div class="card border-0 shadow-lg">
-            <div class="card-body p-5">
-                <div class="text-center mb-4">
-                    <div class="admin-icon mb-3"><i class="bi bi-shield-lock-fill"></i></div>
-                    <h3 class="fw-bold">Admin Portal</h3>
-                    <p class="text-muted small">Ko-UKM Store Management</p>
-                </div>
+<main class="panel panel-body">
+    <p class="mb-4"><span class="brand-label">Ko-UKM</span></p>
+    <h1 class="mb-4">Staff log in</h1>
 
-                <?php if ($error): ?>
-                    <div class="alert alert-danger small"><i class="bi bi-exclamation-triangle me-2"></i><?= htmlspecialchars($error) ?></div>
-                <?php endif; ?>
+    <?php if ($error): ?>
+        <div class="alert alert-danger" role="alert"><?= htmlspecialchars($error) ?></div>
+    <?php endif; ?>
 
-                <form method="POST">
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold small">Admin Email</label>
-                        <input type="email" name="admin_email" class="form-control" placeholder="admin@koukm.edu.my" required autofocus>
-                    </div>
-                    <div class="mb-4">
-                        <label class="form-label fw-semibold small">Password</label>
-                        <input type="password" name="admin_pass" class="form-control" placeholder="••••••••" required>
-                    </div>
-                    <div class="d-grid">
-                        <button type="submit" class="btn btn-dark btn-lg fw-semibold">
-                            <i class="bi bi-box-arrow-in-right me-2"></i>Admin Login
-                        </button>
-                    </div>
-                </form>
-
-                <div class="text-center mt-3">
-                    <a href="<?= SITE_URL ?>/index.php" class="text-muted small">← Back to Store</a>
-                </div>
-            </div>
+    <form method="POST">
+        <div class="mb-3">
+            <label class="form-label" for="admin_email">Email</label>
+            <input type="email" id="admin_email" name="admin_email" class="form-control" autocomplete="username" required autofocus>
         </div>
-    </div>
-</div>
+        <div class="mb-4">
+            <label class="form-label" for="admin_pass">Password</label>
+            <input type="password" id="admin_pass" name="admin_pass" class="form-control" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg w-100">Log in</button>
+    </form>
+    <p class="mt-4 mb-0"><a href="<?= SITE_URL ?>/index.php">Back to the shop</a></p>
+</main>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
