@@ -35,7 +35,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_status'])) {
 
 $filter = $_GET['status'] ?? '';
 $params = [];
-$sql    = "SELECT o.*, c.customer_name, c.customer_email, p.product_title, p.product_price
+$sql    = "SELECT o.*, c.customer_name, c.customer_email, p.product_title, o.unit_price
            FROM orders o
            JOIN customers c ON o.customer_id = c.customer_id
            JOIN products  p ON o.product_id  = p.product_id";
@@ -75,7 +75,7 @@ require_once __DIR__ . '/includes/admin_header.php';
             <td class="text-nowrap"><?= $o['order_id'] ?><br><small class="text-muted"><?= date('j M Y, H:i', strtotime($o['order_date'])) ?></small></td>
             <td><span class="fw-semibold"><?= htmlspecialchars($o['customer_name']) ?></span><br><small class="text-muted"><?= htmlspecialchars($o['customer_email']) ?></small></td>
             <td><?= htmlspecialchars($o['product_title']) ?> × <?= $o['order_amount'] ?></td>
-            <td class="num fw-semibold text-end text-nowrap">RM <?= number_format($o['product_price'] * $o['order_amount'], 2) ?></td>
+            <td class="num fw-semibold text-end text-nowrap">RM <?= number_format($o['unit_price'] * $o['order_amount'], 2) ?></td>
             <td><span class="status status-<?= $o['order_status'] ?>"><?= ucfirst($o['order_status']) ?></span></td>
             <td class="text-nowrap">
                 <?php if ($o['bill_code']): ?>

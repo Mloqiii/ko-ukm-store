@@ -53,6 +53,16 @@ Sign in at `/admin/login.php`.
 
 ToyyibPay cannot reach `localhost`. To test a full payment, run `ngrok http 80` and set `SITE_URL` in `config.local.php` to the address it gives you.
 
+## Updating an older database
+Orders now keep the price paid, so changing a product's price does not change past sales. If your database was made before this, run:
+
+```sql
+ALTER TABLE orders ADD unit_price DECIMAL(10,2) NOT NULL DEFAULT 0 AFTER order_amount;
+UPDATE orders o JOIN products p ON p.product_id = o.product_id SET o.unit_price = p.product_price;
+```
+
+Older orders get today's price, because the original one was never saved.
+
 ## Folders
 | Folder | Contents |
 |---|---|

@@ -13,7 +13,7 @@ if (!isset($_SESSION['customer_id'])) {
 
 $pdo  = getDB();
 $stmt = $pdo->prepare(
-    'SELECT o.*, p.product_title, p.product_image, p.product_price
+    'SELECT o.*, p.product_title, p.product_image, o.unit_price
      FROM orders o
      JOIN products p ON o.product_id = p.product_id
      WHERE o.customer_id = ?
@@ -61,7 +61,7 @@ $status_labels = [
                 </td>
                 <td data-label="Ordered" class="text-nowrap"><?= date('j M Y', strtotime($o['order_date'])) ?></td>
                 <td data-label="Quantity"><?= $o['order_amount'] ?></td>
-                <td data-label="Total" class="num text-nowrap">RM <?= number_format($o['product_price'] * $o['order_amount'], 2) ?></td>
+                <td data-label="Total" class="num text-nowrap">RM <?= number_format($o['unit_price'] * $o['order_amount'], 2) ?></td>
                 <td data-label="Status"><span class="status status-<?= $o['order_status'] ?>"><?= $status_labels[$o['order_status']] ?></span></td>
                 <td data-label="Payment">
                     <?php if ($o['order_status'] === 'pending' && $o['bill_code']): ?>

@@ -54,14 +54,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['place_order'])) {
         // 3. Insert ONE order row per product, all sharing the same transaction_ref,
         //    status = 'pending' (stock is NOT deducted yet — only after payment is confirmed)
         $ins = $pdo->prepare(
-            'INSERT INTO orders (customer_id, product_id, order_amount, order_status, transaction_ref)
-             VALUES (?, ?, ?, ?, ?)'
+            'INSERT INTO orders (customer_id, product_id, order_amount, unit_price, order_status, transaction_ref)
+             VALUES (?, ?, ?, ?, ?, ?)'
         );
         foreach ($cart as $item) {
             $ins->execute([
                 $_SESSION['customer_id'],
                 $item['product_id'],
                 $item['qty'],
+                $item['product_price'], // the price charged, so later price changes leave this order alone
                 'pending',
                 $transactionRef,
             ]);

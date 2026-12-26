@@ -18,7 +18,7 @@ if (!preg_match('/^\d{4}-\d{2}-\d{2}$/D', $to))   $to   = date('Y-m-d');
 // ── HTML table below AND the CSV export, so we fetch it once here) ──
 $details = $pdo->prepare(
     "SELECT o.order_id, o.order_date, o.order_amount, o.order_status,
-            c.customer_name, p.product_title, p.product_price
+            c.customer_name, p.product_title, o.unit_price
      FROM orders o
      JOIN customers c ON o.customer_id = c.customer_id
      JOIN products  p ON o.product_id  = p.product_id
@@ -51,7 +51,7 @@ if (isset($_GET['export'])) {
             $o['customer_name'],
             $o['product_title'],
             $o['order_amount'],
-            number_format($o['product_price'] * $o['order_amount'], 2),
+            number_format($o['unit_price'] * $o['order_amount'], 2),
             ucfirst($o['order_status']),
         ]);
     }
@@ -65,7 +65,7 @@ if (isset($_GET['export'])) {
 
 // Total revenue
 $rev = $pdo->prepare(
-    "SELECT COALESCE(SUM(o.order_amount * p.product_price), 0)
+    "SELECT COALESCE(SUM(o.order_amount * o.unit_price), 0)
      FROM orders o JOIN products p ON o.product_id = p.product_id
      WHERE o.order_status = 'completed' AND DATE(o.order_date) BETWEEN ? AND ?"
 );
@@ -83,7 +83,7 @@ $ord_count->execute([$from, $to]);
 // Top 5 products by revenue
 $top = $pdo->prepare(
     "SELECT p.product_title, SUM(o.order_amount) as units_sold,
-            SUM(o.order_amount * p.product_price) as revenue
+            SUM(o.order_amount * o.unit_price) as revenue
      FROM orders o JOIN products p ON o.product_id = p.product_id
      WHERE o.order_status = 'completed' AND DATE(o.order_date) BETWEEN ? AND ?
      GROUP BY p.product_id ORDER BY revenue DESC LIMIT 5"
@@ -94,7 +94,7 @@ $top_products = $top->fetchAll();
 // Daily revenue for chart
 $daily = $pdo->prepare(
     "SELECT DATE(o.order_date) as day,
-            COALESCE(SUM(o.order_amount * p.product_price), 0) as revenue
+            COALESCE(SUM(o.order_amount * o.unit_price), 0) as revenue
      FROM orders o JOIN products p ON o.product_id = p.product_id
      WHERE o.order_status = 'completed' AND DATE(o.order_date) BETWEEN ? AND ?
      GROUP BY DATE(o.order_date) ORDER BY day ASC"
@@ -171,7 +171,7 @@ require_once __DIR__ . '/includes/admin_header.php';
                         <td class="fw-semibold"><?= htmlspecialchars($o['customer_name']) ?></td>
                         <td><?= htmlspecialchars($o['product_title']) ?></td>
                         <td class="num text-end"><?= $o['order_amount'] ?></td>
-                        <td class="num text-end text-nowrap">RM <?= number_format($o['product_price'] * $o['order_amount'], 2) ?></td>
+                        <td class="num text-end text-nowrap">RM <?= number_format($o['unit_price'] * $o['order_amount'], 2) ?></td>
                         <td><span class="status status-<?= $o['order_status'] ?>"><?= ucfirst($o['order_status']) ?></span></td>
                     </tr>
                     <?php endforeach; ?>

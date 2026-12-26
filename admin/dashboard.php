@@ -15,7 +15,7 @@ $total_customers  = $pdo->query('SELECT COUNT(*) FROM customers')->fetchColumn()
 
 // Revenue (completed orders)
 $revenue = $pdo->query(
-    "SELECT COALESCE(SUM(o.order_amount * p.product_price), 0)
+    "SELECT COALESCE(SUM(o.order_amount * o.unit_price), 0)
      FROM orders o JOIN products p ON o.product_id = p.product_id
      WHERE o.order_status = 'completed'"
 )->fetchColumn();
@@ -28,7 +28,7 @@ $low_stock = $pdo->query(
 // Recent 5 orders
 $recent_orders = $pdo->query(
     "SELECT o.order_id, o.order_status, o.order_date, o.order_amount,
-            c.customer_name, p.product_title, p.product_price
+            c.customer_name, p.product_title, o.unit_price
      FROM orders o
      JOIN customers c ON o.customer_id = c.customer_id
      JOIN products  p ON o.product_id  = p.product_id
@@ -38,7 +38,7 @@ $recent_orders = $pdo->query(
 // Monthly revenue for simple chart (last 6 months)
 $monthly = $pdo->query(
     "SELECT DATE_FORMAT(o.order_date,'%b %Y') as month,
-            COALESCE(SUM(o.order_amount * p.product_price), 0) as revenue
+            COALESCE(SUM(o.order_amount * o.unit_price), 0) as revenue
      FROM orders o JOIN products p ON o.product_id = p.product_id
      WHERE o.order_status = 'completed'
        AND o.order_date >= DATE_SUB(NOW(), INTERVAL 6 MONTH)
@@ -78,7 +78,7 @@ require_once __DIR__ . '/includes/admin_header.php';
                         <td class="text-muted"><?= $o['order_id'] ?></td>
                         <td class="fw-semibold"><?= htmlspecialchars($o['customer_name']) ?></td>
                         <td><?= htmlspecialchars($o['product_title']) ?></td>
-                        <td class="num text-end text-nowrap">RM <?= number_format($o['product_price'] * $o['order_amount'], 2) ?></td>
+                        <td class="num text-end text-nowrap">RM <?= number_format($o['unit_price'] * $o['order_amount'], 2) ?></td>
                         <td><span class="status status-<?= $o['order_status'] ?>"><?= ucfirst($o['order_status']) ?></span></td>
                         <td class="text-nowrap"><?= date('j M', strtotime($o['order_date'])) ?></td>
                     </tr>
