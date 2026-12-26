@@ -1,0 +1,7 @@
+# Real keys and database login
+config/config.local.php
+
+# Uploaded files
+assets/images/products/*
+!assets/images/products/default.png
+assets/uploads/
