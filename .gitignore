@@ -4,4 +4,12 @@ config/config.local.php
 # Uploaded files
 assets/images/products/*
 !assets/images/products/default.png
+!assets/images/products/book.jpg
+!assets/images/products/cable.jpg
+!assets/images/products/cap.jpg
+!assets/images/products/noodles.jpg
+!assets/images/products/pens.jpg
+!assets/images/products/sanitiser.jpg
+!assets/images/products/tshirt.jpg
+!assets/images/products/water.jpg
 assets/uploads/

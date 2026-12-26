@@ -69,11 +69,11 @@ INSERT INTO categories (cat_id, cat_title) VALUES
   (4, 'Books & References'), (5, 'Electronics'), (6, 'Health & Wellness');
 
 INSERT INTO products (cat_id, product_title, product_image, product_price, product_desc, product_keywords, product_stock) VALUES
-  (1, 'Ballpoint Pen Set (10 pcs)', 'pens.jpg', 4.00, 'Blue and black ballpoint pens, smooth writing.', 'pen,stationery,writing', 200),
-  (2, 'Mineral Water 500ml (12 pack)', 'water.jpg', 8.00, 'Mineral water, 500ml per bottle, pack of 12.', 'water,drink,beverage', 80),
-  (2, 'Instant Noodle Assorted', 'noodles.jpg', 2.50, 'Assorted flavours of instant noodle.', 'food,noodle,instant', 150),
-  (3, 'UKM T-Shirt (Size M)', 'tshirt.jpg', 35.00, 'Cotton T-shirt, size M.', 'tshirt,apparel,ukm', 50),
-  (3, 'UKM Cap', 'cap.jpg', 25.00, 'Embroidered cap, one size fits all.', 'cap,hat,apparel,ukm', 60),
-  (4, 'Introduction to Computing', 'book.jpg', 45.00, 'Recommended first-year computing textbook.', 'book,computing,textbook', 30),
-  (5, 'USB-C Cable 1m', 'cable.jpg', 12.00, 'Fast-charging USB-C cable, nylon braided, 1 metre.', 'usb,cable,electronics', 120),
-  (6, 'Hand Sanitiser 60ml', 'sanitiser.jpg', 3.50, 'Alcohol-based hand sanitiser, 60ml bottle.', 'sanitiser,health,hygiene', 5);
+  (1, 'Colour Pen Set (3 pcs)', 'pens.jpg', 4.00, 'Blue, green and red pens with clip-on caps.', 'pen,stationery,writing', 200),
+  (2, 'Mineral Water 500ml', 'water.jpg', 1.50, 'One 500ml bottle of mineral water.', 'water,drink,beverage', 80),
+  (2, 'Instant Noodle Assorted', 'noodles.jpg', 2.50, 'Assorted flavours of instant noodle. Photo shows a serving suggestion.', 'food,noodle,instant', 150),
+  (3, 'Plain T-Shirt (Size M)', 'tshirt.jpg', 35.00, 'Plain white cotton T-shirt, size M.', 'tshirt,apparel,white', 50),
+  (3, 'Yellow Cap', 'cap.jpg', 25.00, 'Plain yellow cap, one size fits all.', 'cap,hat,apparel,yellow', 60),
+  (4, 'Second-Hand Book Set', 'book.jpg', 45.00, 'A set of used hardback books.', 'book,used,reading', 30),
+  (5, 'USB-C Cable 1m', 'cable.jpg', 12.00, 'White USB-C charging cable, 1 metre.', 'usb,cable,electronics', 120),
+  (6, 'Hand Sanitiser 500ml', 'sanitiser.jpg', 12.90, 'Hand sanitiser in a 500ml pump bottle.', 'sanitiser,health,hygiene', 5);

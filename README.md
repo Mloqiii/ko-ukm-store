@@ -4,6 +4,8 @@ An online shop for a university cooperative store, replacing in-person purchases
 
 It is a student project, not the cooperative's official shop. Payments use the ToyyibPay **sandbox**, so no real money moves.
 
+![The shop's home page, with a search bar, category menu and product photos](docs/shop.jpg)
+
 ## What it does
 **Customers** can browse and search products, fill a cart, register, pay by online banking (FPX) and follow their orders.
 
@@ -11,7 +13,7 @@ It is a student project, not the cooperative's official shop. Payments use the T
 
 ![The admin dashboard, showing revenue, latest orders and low stock](docs/admin.jpg)
 
-The picture shows invented customers and orders.
+The pictures show invented customers and orders.
 
 ## How a payment is confirmed
 1. Checkout saves the order as `pending` and asks ToyyibPay for a bill. Stock does not change yet
@@ -58,5 +60,7 @@ ToyyibPay cannot reach `localhost`. To test a full payment, run `ngrok http 80` 
 | `admin` | Dashboard, products, categories, orders, customers and reports |
 | `config` | Database connection, ToyyibPay calls and settings |
 | `database` | Tables and sample products |
+
+Sample product photos are from [Unsplash](https://unsplash.com/license), free to use under its licence.
 
 **Muhammad Luqman** · [LinkedIn](https://linkedin.com/in/luqman-rose)

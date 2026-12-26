@@ -37,7 +37,7 @@ require_once __DIR__ . '/includes/header.php';
     <section class="banner">
         <div>
             <h1>Campus essentials, delivered to your college</h1>
-            <p>Stationery, snacks, UKM clothing and textbooks from the co-op, with free delivery.</p>
+            <p>Stationery, snacks, clothing and books from the co-op, with free delivery.</p>
             <a href="customer/pages/catalog.php" class="btn btn-primary btn-lg">Shop all products</a>
         </div>
         <div class="banner-photos">
